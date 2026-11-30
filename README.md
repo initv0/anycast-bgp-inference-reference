@@ -21,7 +21,7 @@ the loopback address withdraws the BGP route — and the internet's routing fabr
 connections to the next-closest healthy region within a BGP update cycle, accelerated by BFD.
 
 ```
-   Global Internet (Anycast VIP 198.51.100.10/32)
+   Global Internet (Anycast VIP 198.51.100.10, announced as 198.51.100.0/24)
                         |
      +------------------+------------------+
   Edge PoP IAD      Edge PoP FRA      Edge PoP SIN
@@ -49,7 +49,8 @@ connections to the next-closest healthy region within a BGP update cycle, accele
 
 ## Usage
 
-1. **Adapt the addresses.** Replace the VIP (`198.51.100.10/32`), transit peer IPs
+1. **Adapt the addresses.** Replace the VIP (`198.51.100.10/32`), the announced
+   aggregate (`198.51.100.0/24`, the longest IPv4 prefix transits generally accept), transit peer IPs
    (`203.0.113.x`), router-id, local ASN (`65001`), and transit ASN (`64500`) with yours.
 2. **Install FRR** (8.x+ recommended) with BGP and BFD daemons enabled, and load
    `frr/bgpd.conf`. Confirm your transit providers support BFD on the peering.
