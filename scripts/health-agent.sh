@@ -9,7 +9,7 @@
 # dampening that can suppress you for 30-60 minutes after recovery.
 #
 # Companion to:
-#   https://vkafed.com/blog/bgp-for-the-ai-era-multi-region-routing-for-inference-workloads/
+#   https://vkafed.com/bgp-for-the-ai-era-multi-region-routing-for-inference-workloads/
 #
 set -euo pipefail
 
@@ -45,9 +45,11 @@ announced="${announced:-1}"
 p99="$(curl -fsS --max-time 1 "${METRICS_URL}/metrics/p99_inference_latency_ms" 2>/dev/null || echo 999999)"
 queue="$(curl -fsS --max-time 1 "${METRICS_URL}/metrics/gpu_queue_depth" 2>/dev/null || echo 999999)"
 
-# Sanitize (strip anything non-numeric; queue is an integer, p99 may be float).
-p99="${p99//[!0-9.]/}"; p99="${p99:-999999}"
-queue="${queue//[!0-9]/}"; queue="${queue:-999999}"
+# Anything that is not a plain number counts as unhealthy (queue is an integer,
+# p99 may be a float). Stripping characters would turn 1e3 into 13.
+[[ "$p99" =~ ^[0-9]+([.][0-9]+)?$ ]] || p99=999999
+[[ "$queue" =~ ^[0-9]+$ ]] || queue=999999
+queue=$(( 10#$queue ))
 
 # --- Decide health ------------------------------------------------------------
 unhealthy=0
